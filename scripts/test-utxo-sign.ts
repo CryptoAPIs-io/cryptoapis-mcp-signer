@@ -25,8 +25,8 @@ const CHAINS = [
     { blockchain: "litecoin", network: "testnet" },
     { blockchain: "dogecoin", network: "testnet" },
     { blockchain: "dash", network: "testnet" },
-    // Zcash testnet NU7 activation height (chain tip + 1 would be the real value at broadcast time).
-    { blockchain: "zcash", network: "testnet", targetHeight: 4465026 },
+    // Zcash testnet NU8 activation height (chain tip + 1 would be the real value at broadcast time).
+    { blockchain: "zcash", network: "testnet", targetHeight: 4726000 },
 ] as const;
 
 /** Build a P2PKH prepared tx (1-in, 2-out) + WIF for a bitcoinjs-compatible chain. */

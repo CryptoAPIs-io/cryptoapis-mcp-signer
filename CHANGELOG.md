@@ -1,5 +1,11 @@
 # @cryptoapis-io/mcp-signer
 
+## 0.6.2
+
+### Patch Changes
+
+- Require `@cryptoapis-io/offline-signer` ^0.3.1 so zcash `targetHeight` at or above Network Upgrade 8 (mainnet block 3,685,000, testnet block 4,726,000) signs with the NU8 consensus branch ID `0x42e13092` instead of the NU7 one.
+
 ## 0.6.1
 
 ### Patch Changes

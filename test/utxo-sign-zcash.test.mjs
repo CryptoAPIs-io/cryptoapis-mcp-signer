@@ -11,10 +11,11 @@ import { UtxoSignToolSchema } from "../dist/tools/utxo-sign/schema.js";
 const ECPair = ECPairFactory(ecc);
 bitcoin.initEccLib(ecc);
 
-// Zcash NU6.3 / NU7 consensus branch IDs and their mainnet/testnet activation heights
+// Zcash NU6.3 / NU7 / NU8 consensus branch IDs and their mainnet/testnet activation heights
 // (see @cryptoapis-io/offline-signer's zcash-network-upgrades.js).
 const NU6_3_BRANCH_ID = 0x37a5165b;
 const NU7_BRANCH_ID = 0x77190ad9;
+const NU8_BRANCH_ID = 0x42e13092;
 
 /**
  * Build a P2PKH prepared tx (1-in, 2-out) + WIF.
@@ -138,6 +139,54 @@ test("zcash testnet signs with the NU7 branch ID at NU7 activation", async () =>
     const res = await utxoSignTool.handler(input);
     const hex = JSON.parse(res.content[0].text).signedTransactionHex;
     assert.strictEqual(hex.slice(16, 24), "d90a1977");
+});
+
+test("zcash mainnet signs with the NU7 branch ID just below NU8 activation", async () => {
+    const input = baseInput({ network: "mainnet", targetHeight: 3684999 });
+    const res = await utxoSignTool.handler(input);
+    const hex = JSON.parse(res.content[0].text).signedTransactionHex;
+    assert.strictEqual(hex.slice(0, 8), "05000080");
+    assert.strictEqual(hex.slice(16, 24), "d90a1977");
+});
+
+test("zcash mainnet signs with the NU8 branch ID at NU8 activation", async () => {
+    const input = baseInput({ network: "mainnet", targetHeight: 3685000 });
+    const res = await utxoSignTool.handler(input);
+    const hex = JSON.parse(res.content[0].text).signedTransactionHex;
+    assert.strictEqual(hex.slice(0, 8), "05000080");
+    assert.strictEqual(hex.slice(16, 24), "9230e142");
+});
+
+test("zcash testnet signs with the NU7 branch ID just below NU8 activation", async () => {
+    const input = baseInput({ network: "testnet", targetHeight: 4725999 });
+    const res = await utxoSignTool.handler(input);
+    const hex = JSON.parse(res.content[0].text).signedTransactionHex;
+    assert.strictEqual(hex.slice(16, 24), "d90a1977");
+});
+
+test("zcash testnet signs with the NU8 branch ID at NU8 activation", async () => {
+    const input = baseInput({ network: "testnet", targetHeight: 4726000 });
+    const res = await utxoSignTool.handler(input);
+    const hex = JSON.parse(res.content[0].text).signedTransactionHex;
+    assert.strictEqual(hex.slice(16, 24), "9230e142");
+});
+
+test("an explicit NU8 consensusBranchId gives byte-identical output to the equivalent targetHeight", async () => {
+    const { prepared, wif } = buildPrepared("mainnet");
+    const common = {
+        action: "sign-from-details",
+        blockchain: "zcash",
+        network: "mainnet",
+        privateKeys: [wif],
+        preparedTransaction: prepared,
+    };
+
+    const byHeight = await utxoSignTool.handler({ ...common, targetHeight: 3685000 });
+    const byBranchId = await utxoSignTool.handler({ ...common, consensusBranchId: NU8_BRANCH_ID });
+
+    const hexByHeight = JSON.parse(byHeight.content[0].text).signedTransactionHex;
+    const hexByBranchId = JSON.parse(byBranchId.content[0].text).signedTransactionHex;
+    assert.strictEqual(hexByBranchId, hexByHeight);
 });
 
 test("an explicit consensusBranchId gives byte-identical output to the equivalent targetHeight", async () => {
